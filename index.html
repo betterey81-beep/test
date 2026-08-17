@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>인사교류</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=Pretendard:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  @font-face {
+    font-family: 'Pretendard-fallback';
+    src: local('Apple SD Gothic Neo'), local('Malgun Gothic');
+  }
+
+  :root{
+    --ink: #16233D;
+    --ink-soft: #3A4A66;
+    --paper: #EFEEE8;
+    --paper-raised: #F8F7F3;
+    --gold: #A9812E;
+    --gold-bright: #C89B3C;
+    --teal: #2F6B5E;
+    --line: #C7C3B6;
+    --white: #FFFFFF;
+    --serif: 'Noto Serif KR', serif;
+    --sans: 'Pretendard', 'Pretendard-fallback', sans-serif;
+    --mono: 'IBM Plex Mono', monospace;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html{ scroll-behavior: smooth; }
+
+  body{
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior: auto; }
+    *{ animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+  }
+
+  a{ color: var(--teal); }
+  a:focus-visible, button:focus-visible{
+    outline: 3px solid var(--gold-bright);
+    outline-offset: 3px;
+  }
+
+  .wrap{
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* ===== Masthead ===== */
+  .masthead{
+    border-bottom: 3px solid var(--ink);
+    padding: 18px 0 14px;
+    background: var(--paper-raised);
+  }
+  .masthead .wrap{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .masthead-id{
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    letter-spacing: 0.02em;
+  }
+  .masthead-org{
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: 17px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .seal{
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    border: 2px solid var(--gold);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--serif);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gold);
+    flex: none;
+  }
+
+  /* ===== Hero / H1 ===== */
+  .hero{
+    padding: 56px 0 40px;
+    border-bottom: 1px solid var(--line);
+  }
+  .eyebrow{
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--teal);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin: 0 0 18px;
+  }
+  h1{
+    font-family: var(--serif);
+    font-weight: 900;
+    font-size: clamp(28px, 4.4vw, 44px);
+    line-height: 1.28;
+    margin: 0 0 22px;
+    letter-spacing: -0.01em;
+  }
+  .hero-sub{
+    font-size: 16.5px;
+    color: var(--ink-soft);
+    max-width: 60ch;
+    margin: 0 0 28px;
+  }
+  .key-points{
+    display: grid;
+    gap: 10px;
+    padding: 18px 20px;
+    background: var(--paper-raised);
+    border-left: 4px solid var(--gold);
+    font-size: 15px;
+  }
+  .key-points p{ margin: 0; }
+  .key-points strong{ color: var(--ink); }
+
+  /* ===== 입법예고 기간 타임라인 (signature element) ===== */
+  .timeline-block{
+    margin: 34px 0 0;
+  }
+  .timeline-label{
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    margin-bottom: 8px;
+  }
+  .timeline-track{
+    position: relative;
+    height: 10px;
+    background: var(--line);
+    border-radius: 6px;
+    overflow: visible;
+  }
+  .timeline-fill{
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 0%;
+    background: linear-gradient(90deg, var(--teal), var(--gold-bright));
+    border-radius: 6px;
+    transition: width 1.4s cubic-bezier(.22,.9,.3,1);
+  }
+  .timeline-today{
+    position: absolute;
+    top: -5px;
+    width: 2px; height: 20px;
+    background: var(--ink);
+    left: 0%;
+    transition: left 1.4s cubic-bezier(.22,.9,.3,1);
+  }
+  .timeline-today::after{
+    content: attr(data-tag);
+    position: absolute;
+    top: -22px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--mono);
+    font-size: 11px;
+    white-space: nowrap;
+    background: var(--ink);
+    color: var(--white);
+    padding: 2px 6px;
+    border-radius: 3px;
+  }
+  .timeline-note{
+    margin-top: 14px;
+    font-size: 13.5px;
+    color: var(--ink-soft);
+  }
+
+  /* ===== Sections ===== */
+  section.policy{
+    padding: 56px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .policy-head{
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 8px;
+  }
+  .policy-tag{
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--white);
+    background: var(--teal);
+    padding: 3px 9px;
+    border-radius: 3px;
+    flex: none;
+  }
+  section.policy:nth-of-type(2) .policy-tag{ background: var(--gold); }
+  h2{
+    font-family: var(--serif);
+    font-size: clamp(22px, 3vw, 28px);
+    margin: 0;
+    line-height: 1.4;
+  }
+  .policy-desc{
+    color: var(--ink-soft);
+    font-size: 15.5px;
+    margin: 14px 0 28px;
+    max-width: 62ch;
+  }
+
+  .card-list{
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 14px;
+  }
+  .card-list li{
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 18px 20px;
+  }
+  .card-list li strong{
+    display: block;
+    font-size: 15.5px;
+    margin-bottom: 6px;
+    color: var(--ink);
+  }
+  .card-list li span{
+    font-size: 14.5px;
+    color: var(--ink-soft);
+  }
+
+  ol.step-list{
+    margin: 0;
+    padding-left: 0;
+    list-style: none;
+    counter-reset: step;
+    display: grid;
+    gap: 14px;
+  }
+  ol.step-list li{
+    counter-increment: step;
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 16px 20px 16px 54px;
+    position: relative;
+    font-size: 14.5px;
+    color: var(--ink-soft);
+  }
+  ol.step-list li::before{
+    content: counter(step);
+    position: absolute;
+    left: 16px; top: 16px;
+    font-family: var(--mono);
+    font-weight: 500;
+    font-size: 13px;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  ol.step-list li strong{
+    display: block;
+    color: var(--ink);
+    font-size: 15.5px;
+    margin-bottom: 4px;
+  }
+
+  /* ===== Quote ===== */
+  .quote-section{
+    padding: 60px 0;
+    background: var(--ink);
+    color: var(--paper);
+  }
+  blockquote{
+    margin: 0 auto;
+    max-width: 680px;
+    font-family: var(--serif);
+    font-size: clamp(18px, 2.6vw, 23px);
+    line-height: 1.75;
+    font-weight: 500;
+    position: relative;
+    padding-left: 28px;
+    border-left: 3px solid var(--gold-bright);
+  }
+  blockquote p{ margin: 0 0 14px; }
+  blockquote footer{
+    font-family: var(--sans);
+    font-size: 14px;
+    color: var(--gold-bright);
+    margin-top: 18px;
+  }
+
+  /* ===== Footer ===== */
+  footer.page-footer{
+    padding: 32px 0 48px;
+    font-size: 13px;
+    color: var(--ink-soft);
+    font-family: var(--mono);
+  }
+  footer.page-footer .wrap{
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    border-top: 1px solid var(--line);
+    padding-top: 18px;
+  }
+
+  /* ===== reveal on scroll ===== */
+  .reveal{
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity .7s ease, transform .7s ease;
+  }
+  .reveal.is-visible{
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (max-width: 560px){
+    .hero{ padding: 40px 0 30px; }
+    section.policy{ padding: 40px 0; }
+    .quote-section{ padding: 44px 0; }
+    blockquote{ padding-left: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="masthead-org"><span class="seal">인</span> 행정안전부 · 지방인사제도과</div>
+    <div class="masthead-id">보도자료 No.125874 · 2026.05.11(월)</div>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap">
+    <p class="eyebrow">입법예고 · 지방공무원 임용령 · 지방공무원 평정규칙 개정안</p>
+    <h1>공무원 인사교류 활성화 및<br>채용제도 개선 입법예고</h1>
+    <p class="hero-sub">
+      중앙부처·지방정부·민간기업 간 벽을 허무는 '프로젝트 기반 인사교류'를 활성화하기 위해,
+      교류에 참여하는 공무원에게 승진·평가에서 실질적인 혜택을 주고,
+      채용시험 문턱은 낮추는 내용의 개정안을 마련했습니다.
+    </p>
+    <div class="key-points">
+      <p>· 핵심 인사교류 직위·민간기업 전담공무원, 승진 소요 연수 <strong>최대 1년 단축</strong></p>
+      <p>· 1년 이상 우수 근무자 <strong>특별승진</strong> 부여, 근무성적 '우' 이상·성과급 'A' 이상 <strong>의무 보장</strong></p>
+      <p>· 2027년부터 8급 공채 한국사, <strong>한국사능력검정시험(3급 이상)</strong>으로 대체</p>
+    </div>
+
+    <div class="timeline-block">
+      <div class="timeline-label">
+        <span>입법예고 시작 2026.05.11</span>
+        <span>입법예고 종료 2026.06.10</span>
+      </div>
+      <div class="timeline-track">
+        <div class="timeline-fill" id="timelineFill"></div>
+        <div class="timeline-today" id="timelineToday" data-tag="오늘"></div>
+      </div>
+      <p class="timeline-note">국민 누구나 행정안전부 누리집 또는 대한민국 전자관보를 통해 의견을 제출할 수 있으며, 예고 기간 종료 후 규제심사·법제처 심사를 거쳐 2026년 하반기 중 공포·시행될 예정입니다.</p>
+    </div>
+  </section>
+
+  <section class="policy wrap reveal" id="incentive">
+    <div class="policy-head">
+      <span class="policy-tag">정책 1</span>
+      <h2>인사 인센티브 — 파격적인 승진·평가 혜택</h2>
+    </div>
+    <p class="policy-desc">
+      국책사업이나 지역 현안 대응을 위한 '핵심 인사교류' 직위 근무자와 지역 투자 유치를 전담하는
+      '민간기업 전담공무원'에게 구체적이고 실질적인 보상을 제공합니다.
+    </p>
+    <ul class="card-list">
+      <li>
+        <strong>승진 소요 연수 단축</strong>
+        <span>핵심 인사교류 직위 또는 민간기업 전담공무원으로 근무 시, 교류 기간의 절반을 최대 1년 범위 내에서 승진 소요 연수에서 감면합니다.</span>
+      </li>
+      <li>
+        <strong>특별승진 기회 부여</strong>
+        <span>해당 직위에서 1년 이상 근무하며 우수한 성과를 낸 공무원에게 특별승진 기회를 부여합니다.</span>
+      </li>
+      <li>
+        <strong>대우공무원 혜택 확대</strong>
+        <span>기존 인사교류자에게만 적용되던 '대우공무원 산정 시 교류 기간 경력 100% 단축' 혜택을 민간기업 전담공무원에게도 동일하게 확대합니다.</span>
+      </li>
+      <li>
+        <strong>평가·성과급 보장</strong>
+        <span>일반 공무원과 평정 단위를 분리해 근무성적평정 최소 '우' 등급, 성과급 최소 'A' 등급을 의무 보장하며, 최상위 등급 우수 성과자에게는 특별성과가산금도 지급할 수 있습니다.</span>
+      </li>
+    </ul>
+  </section>
+
+  <section class="policy wrap reveal" id="recruit">
+    <div class="policy-head">
+      <span class="policy-tag">정책 2</span>
+      <h2>채용제도 개선 — 수험생 부담 완화 및 우수 인재 채용 확대</h2>
+    </div>
+    <p class="policy-desc">
+      지방공무원 공채 및 경력경쟁 채용 제도를 시대 흐름에 맞게 개선하고,
+      취약계층 청년의 공직 진출 문턱도 낮춥니다.
+    </p>
+    <ol class="step-list">
+      <li>
+        <strong>8급 한국사 과목 대체</strong>
+        수험생 부담을 덜고 시험 간 호환성을 높이기 위해 2027년부터 8급 공채 한국사 과목을 9급과 동일하게 '한국사능력검정시험(3급 이상)'으로 대체합니다.
+      </li>
+      <li>
+        <strong>경력 단축 및 직급 확대</strong>
+        최신 경력 반영이 중요한 특정 분야 경채시험은 필요 경력을 1년 범위 내에서 단축할 수 있도록 하고, 현행 8급 이하로 운영하던 우수 인재 추천채용제 대상 직급을 7급까지 확대합니다.
+      </li>
+      <li>
+        <strong>취약 청년 공직 진출 지원</strong>
+        9급 공채 저소득층 구분모집 대상에 '자립준비청년'과 '보호기간 연장청년'을 신규 추가하고, 기초생활수급자·한부모가족 지원 대상자의 자격 유지 기간을 2년에서 1년으로 완화합니다.
+      </li>
+    </ol>
+  </section>
+
+  <section class="quote-section reveal">
+    <div class="wrap">
+      <blockquote>
+        <p>"이번 조치는 프로젝트 기반 인사교류를 통해 대규모 국책사업 등에 참여하는 공무원에게 파격적인 인센티브를 부여해 보다 성공적인 사업 추진을 돕기 위한 것"이라며,</p>
+        <p>"앞으로도 공직사회의 개방성을 확대하고 활력을 제고할 수 있도록 지방인사제도를 적극적으로 개선해 나가겠다"</p>
+        <footer>— 윤호중 행정안전부 장관</footer>
+      </blockquote>
+    </div>
+  </section>
+</main>
+
+<footer class="page-footer">
+  <div class="wrap">
+    <span>담당 : 지방인사제도과 김정민 (044-205-3347)</span>
+    <span>보도자료 No.125874 · 2026.05.11 발표</span>
+  </div>
+</footer>
+
+<script>
+  // 입법예고 기간 진행률 계산 (2026-05-11 ~ 2026-06-10)
+  (function(){
+    var start = new Date('2026-05-11T00:00:00');
+    var end = new Date('2026-06-10T23:59:59');
+    var now = new Date();
+    var pct;
+    if (now <= start) pct = 0;
+    else if (now >= end) pct = 100;
+    else pct = ((now - start) / (end - start)) * 100;
+
+    var fill = document.getElementById('timelineFill');
+    var today = document.getElementById('timelineToday');
+    requestAnimationFrame(function(){
+      fill.style.width = pct + '%';
+      today.style.left = pct + '%';
+    });
+  })();
+
+  // 스크롤 등장 효과
+  (function(){
+    var items = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)){
+      items.forEach(function(el){ el.classList.add('is-visible'); });
+      return;
+    }
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if (entry.isIntersecting){
+          entry.target.classList.add('is-visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    items.forEach(function(el){ io.observe(el); });
+  })();
+</script>
+
+</body>
+</html>
